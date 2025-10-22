@@ -20,58 +20,68 @@ async function requestPermissions() {
 }
 
 export default function App() {
-  const [manager] = useState(new BleManager());
-  const [device, setDevice] = useState(null);
+  // const [manager] = useState(new BleManager());
+  // const [device, setDevice] = useState(null);
 
-  useEffect(() => {
-    requestPermissions(); // pede permissão ao abrir o app
-  }, []);
+  // useEffect(() => {
+  //   requestPermissions(); // pede permissão ao abrir o app
+  // }, []);
 
-  useEffect(() => {
-    return () => manager.destroy();
-  }, []);
+  // useEffect(() => {
+  //   return () => manager.destroy();
+  // }, []);
 
-  const connectToPico = async () => {
-    Alert.alert("🔍 Procurando PicoLamp...");
-    manager.startDeviceScan(null, null, async (error, scannedDevice) => {
-      if (error) {
-        console.log(error);
-        return;
-      }
-      if (scannedDevice?.name === DEVICE_NAME) {
-        manager.stopDeviceScan();
-        try {
-          const d = await scannedDevice.connect();
-          await d.discoverAllServicesAndCharacteristics();
-          await new Promise(res => setTimeout(res, 300)); // espera 300ms
-          setDevice(d);
-          Alert.alert("✅ Conectado ao PicoLamp!");
-        } catch (e) {
-          console.log(e);
-        }
-      }
-    });
-  };
+  // const connectToPico = async () => {
+  //   Alert.alert("🔍 Procurando PicoLamp...");
+  //   manager.startDeviceScan(null, null, async (error, scannedDevice) => {
+  //     if (error) {
+  //       console.log(error);
+  //       return;
+  //     }
+  //     if (scannedDevice?.name === DEVICE_NAME) {
+  //       manager.stopDeviceScan();
+  //       try {
+  //         const d = await scannedDevice.connect();
+  //         await d.discoverAllServicesAndCharacteristics();
+  //         await new Promise(res => setTimeout(res, 300)); // espera 300ms
+  //         setDevice(d);
+  //         Alert.alert("✅ Conectado ao PicoLamp!");
+  //       } catch (e) {
+  //         console.log(e);
+  //       }
+  //     }
+  //   });
+  // };
 
-  const sendCommand = async (command) => {
-    if (!device) {
-      Alert.alert("Erro", "Conecte primeiro ao PicoLamp.");
-      return;
-    }
-    const value = Buffer.from(command).toString("base64");
-    try {
-      console.log("entrou")
-      const response = await device.writeCharacteristicWithResponseForService(
-        SERVICE_UUID,
-        CHAR_UUID,
-        value
-      );
-      console.log("response:", response);
-      console.log("Comando enviado:", command);
-    } catch (e) {
-      console.log(e);
-    }
-  };
+  // const sendCommand = async (command) => {
+  //   if (!device) {
+  //     Alert.alert("Erro", "Conecte primeiro ao PicoLamp.");
+  //     return;
+  //   }
+  //   const value = Buffer.from(command).toString("base64");
+  //   try {
+  //     console.log("entrou")
+  //     const response = await device.writeCharacteristicWithResponseForService(
+  //       SERVICE_UUID,
+  //       CHAR_UUID,
+  //       value
+  //     );
+  //     console.log("response:", response);
+  //     console.log("Comando enviado:", command);
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // };
+
+  const device = true;
+
+  const connectToPico = () => {
+    console.log("teste- so pra web")
+  }
+
+   const sendCommand = (param: any) => {
+    console.log("teste- so pra web")
+  }
 
   return (
     <View style={styles.container}>
@@ -103,6 +113,6 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", alignItems: "center" },
+  container: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "white" },
   title: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
 });
