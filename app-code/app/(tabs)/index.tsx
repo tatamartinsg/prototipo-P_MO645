@@ -1,6 +1,8 @@
 import { Buffer } from "buffer";
 import React, { useEffect, useState } from "react";
-import { Alert, Button, PermissionsAndroid, Platform, StyleSheet, Text, View } from "react-native";
+import { Alert, Button, PermissionsAndroid, Platform, StyleSheet, Text, View, ImageBackground, StatusBar } from "react-native";
+import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
+import SystemNavigationBar from 'react-native-system-navigation-bar';
 import { BleManager } from "react-native-ble-plx";
 
 const DEVICE_NAME = "PicoLamp";
@@ -22,9 +24,11 @@ async function requestPermissions() {
 export default function App() {
   const [manager] = useState(new BleManager());
   const [device, setDevice] = useState(null);
+  const [pagina, setPagina] = React.useState<'menu' | 'game' | 'redeSocial' | 'video' | 'audio'>('menu');
 
   useEffect(() => {
     requestPermissions(); // pede permissão ao abrir o app
+    SystemNavigationBar.navigationHide();
   }, []);
 
   useEffect(() => {
@@ -73,36 +77,159 @@ export default function App() {
     }
   };
 
+  const onPressYoutube = () => {
+    setPagina('video');
+    sendCommand('g_on')
+  }
+
+  const onPressSpotify = () => {
+    setPagina('audio');
+    sendCommand('b_on')
+  }
+
+  const onPressTwitter = () => {
+    setPagina('redeSocial');
+    sendCommand('r_on')
+  }
+
+  const onPressGame = () => {
+    setPagina('game');
+    sendCommand('p_on')
+  }
+
+  const onPressMenu = () => {
+    setPagina('menu');
+    sendCommand('all_off')
+  }
+
+  const renderPagina = (pagina) => {
+    switch (pagina) {
+      case 'video':
+        return (
+           <ImageBackground
+              source={require('../../assets/images/video.jpg')}
+              style={styles.background}
+              resizeMode="stretch"
+            >
+              <View style={styles.overlay}>                
+                <Button title="Voltar" onPress={onPressMenu} />
+              </View>              
+            </ImageBackground>
+        );
+      case 'redeSocial':
+        return (
+            <ImageBackground
+              source={require('../../assets/images/redeSocial.jpg')}
+              style={styles.background}
+              resizeMode="stretch"
+            >
+              <View style={styles.overlay}>                
+                <Button title="Voltar" onPress={onPressMenu} />
+              </View>             
+            </ImageBackground>
+        );
+      case 'game':
+        return (
+          <ImageBackground
+              source={require('../../assets/images/game.jpg')}
+              style={styles.background}
+              resizeMode="stretch"
+            >
+              <View style={styles.overlay}>                
+                <Button title="Voltar" onPress={onPressMenu} />
+              </View>              
+            </ImageBackground>
+        );
+      case 'audio':
+        return (
+          <ImageBackground
+              source={require('../../assets/images/audio.jpg')}
+              style={styles.background}
+              resizeMode="stretch"
+            >
+              <View style={styles.overlay}>                
+                <Button title="Voltar" onPress={onPressMenu} />
+              </View>              
+            </ImageBackground>
+        );
+      case 'menu':
+      default:
+        return <ImageBackground
+              source={require('../../assets/images/menu.jpg')}
+              style={styles.background}
+              resizeMode="stretch"
+            >
+              <View style={{ marginTop: 20 }}>
+                <Text>📶 Status: {device ? "Conectado" : "Desconectado"}</Text>
+              </View>
+              <View style={{ height: 20 }} />
+              <Button title="💡 Conectar ao PicoLamp" onPress={connectToPico} />
+              <View style={{ height: 150 }} />
+
+              <View style={styles.overlayMenu}>                
+               <View style={styles.btnMenu}><Button title="Youtube" onPress={onPressYoutube}/></View>
+               <View style={styles.btnMenu}><Button title="Spotify" onPress={onPressSpotify}/></View>
+               <View style={styles.btnMenu}><Button title="Twitter" onPress={onPressTwitter}/></View>
+               <View style={styles.btnMenu}><Button title="game" onPress={onPressGame}/></View>
+              </View>
+              
+            </ImageBackground>;
+    }
+  }
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>💡 PicoLamp Controller RGB</Text>
-      <Button title="Conectar ao PicoLamp" onPress={connectToPico} />
-      <View style={{ height: 20 }} />
-      
-      {/* Botões para controle individual de cada cor */}
-      <Text style={{ fontWeight: 'bold', marginTop: 10 }}>🔴 Vermelho</Text>
-      <Button title="Red ON" onPress={() => sendCommand("r_on")} />
-      <Button title="Red OFF" onPress={() => sendCommand("r_off")} />
-
-      <Text style={{ fontWeight: 'bold', marginTop: 10 }}>🟢 Verde</Text>
-      <Button title="Green ON" onPress={() => sendCommand("g_on")} />
-      <Button title="Green OFF" onPress={() => sendCommand("g_off")} />
-
-      <Text style={{ fontWeight: 'bold', marginTop: 10 }}>🔵 Azul</Text>
-      <Button title="Blue ON" onPress={() => sendCommand("b_on")} />
-      <Button title="Blue OFF" onPress={() => sendCommand("b_off")} />
-
-      <View style={{ height: 20 }} />
-      <Button title="All OFF" onPress={() => sendCommand("all_off")} />
-
-      <View style={{ marginTop: 20 }}>
-        <Text>📶 Status: {device ? "Conectado" : "Desconectado"}</Text>
-      </View>
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container} edges={['left', 'right']}>
+        <StatusBar hidden={true} />
+        {renderPagina(pagina)}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", alignItems: "center" },
+  container: { flex: 1, justifyContent: "flex-end", alignItems: "center", backgroundColor: "white" },
   title: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
+  fixed: {position: "fixed"},
+  background: {
+    position: 'fixed',
+    height: "100%",
+    width: "100%",    
+    flexDirection: 'column',
+    flex: 1,              // Faz a imagem ocupar todo o espaço
+    justifyContent: 'flex-end', // Centraliza o conteúdo verticalmente
+    alignItems: 'center',     // Centraliza horizontalmente
+  },
+  overlay: {
+    opacity: 0,
+    padding: 15,
+    paddingRight: '20%',
+    borderRadius: 5,
+    display: 'flex',
+    flexDirection: 'row',
+    marginBottom: 0,
+    justifyContent: 'flex-end',
+    //backgroundColor: '#fff',
+    width: '100%'
+  },
+  text: {
+    color: 'white',
+    fontSize: 20,
+    marginBottom: 10,
+  },
+  overlayMenu: {
+    opacity: 0,
+    padding: 10,
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    marginBottom: '12%',
+    backgroundColor: "#fff"
+  }, 
+  btnMenu: {
+    marginTop: 15,
+    marginBottom: 15,
+    width: '25%',
+    backgroundColor: "#000"
+  }
 });
